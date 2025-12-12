@@ -1,20 +1,29 @@
-import { useState } from "react";
-import UseApi from "../API/useAPI";
+// default export bo‘lishi kerak
+import { useState, useEffect } from "react";
+import { apiAxios } from "../API/useAPI";
 
-const UseApi = () => {
-  const [error, setError] = useState(null);
+const useApi = () => {
   const [loading, setLoading] = useState(false);
-  const results = async function () {
+  const [error, setError] = useState(null);
+  const [data, setData] = useState([]);
+
+  const fetchData = async () => {
     setLoading(true);
     try {
-      const respons = await apiAxios({ method: "get", url: "/posts" });
-      return respons;
+      const response = await apiAxios.get("/posts");
+      setData(response.data);
     } catch (error) {
       setError(error);
     } finally {
       setLoading(false);
     }
   };
-  return { loading, error, get: () => results() };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  return { loading, error, data };
 };
-export default UseApi;
+
+export default useApi;
